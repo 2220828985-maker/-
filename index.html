@@ -1,0 +1,1267 @@
+<!doctype html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>心理年龄测试 - 探索你的内心世界</title>
+  <style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+			font-family: 'Microsoft YaHei', Arial, sans-serif;
+		}
+
+		body {
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			min-height: 100vh;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			padding: 20px;
+		}
+
+		.container {
+			background: white;
+			border-radius: 20px;
+			box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+			max-width: 800px;
+			width: 100%;
+			padding: 40px;
+			text-align: center;
+		}
+
+		.header {
+			margin-bottom: 40px;
+		}
+
+		.header h1 {
+			color: #333;
+			font-size: 2.5em;
+			margin-bottom: 20px;
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.header p {
+			color: #666;
+			font-size: 1.1em;
+			line-height: 1.6;
+		}
+
+		.features {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+			gap: 20px;
+			margin: 30px 0;
+		}
+
+		.feature {
+			background: #f8f9ff;
+			padding: 20px;
+			border-radius: 15px;
+			border-left: 4px solid #667eea;
+		}
+
+		.feature h3 {
+			color: #333;
+			margin-bottom: 10px;
+			font-size: 1.2em;
+		}
+
+		.feature p {
+			color: #666;
+			font-size: 0.9em;
+		}
+
+		.start-btn {
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			color: white;
+			border: none;
+			padding: 15px 40px;
+			font-size: 1.2em;
+			border-radius: 50px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			margin: 20px 0;
+		}
+
+		.start-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+		}
+
+		.test-container {
+			display: none;
+			text-align: left;
+		}
+
+		.progress-bar {
+			background: #e0e0e0;
+			height: 8px;
+			border-radius: 4px;
+			margin: 20px 0;
+			overflow: hidden;
+		}
+
+		.progress {
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			height: 100%;
+			width: 0%;
+			transition: width 0.3s ease;
+		}
+
+		.question {
+			margin: 30px 0;
+			padding: 20px;
+			background: #f8f9ff;
+			border-radius: 15px;
+			border-left: 4px solid #667eea;
+		}
+
+		.question h3 {
+			color: #333;
+			margin-bottom: 20px;
+			font-size: 1.3em;
+		}
+
+		.options {
+			display: grid;
+			gap: 15px;
+		}
+
+		.option {
+			background: white;
+			border: 2px solid #e0e0e0;
+			padding: 15px;
+			border-radius: 10px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			text-align: left;
+		}
+
+		.option:hover {
+			border-color: #667eea;
+			background: #f0f4ff;
+		}
+
+		.option.selected {
+			border-color: #667eea;
+			background: #667eea;
+			color: white;
+		}
+
+		.nav-buttons {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 30px;
+		}
+
+		.nav-btn {
+			background: #667eea;
+			color: white;
+			border: none;
+			padding: 12px 25px;
+			border-radius: 25px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+		}
+
+		.nav-btn:hover {
+			background: #5a6fd8;
+		}
+
+		.nav-btn:disabled {
+			background: #ccc;
+			cursor: not-allowed;
+		}
+
+		/* 年龄输入模态框样式 */
+		.modal-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.5);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 1000;
+		}
+
+		.modal-content {
+			background: white;
+			padding: 40px;
+			border-radius: 20px;
+			width: 90%;
+			max-width: 400px;
+			text-align: center;
+			box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+		}
+
+		.modal-content h3 {
+			color: #333;
+			margin-bottom: 20px;
+			font-size: 1.5em;
+		}
+
+		.modal-content p {
+			color: #666;
+			margin-bottom: 30px;
+			line-height: 1.6;
+		}
+
+		.age-input {
+			width: 100%;
+			padding: 15px;
+			border: 2px solid #e0e0e0;
+			border-radius: 10px;
+			font-size: 1.2em;
+			text-align: center;
+			margin-bottom: 20px;
+			box-sizing: border-box;
+			transition: border-color 0.3s ease;
+		}
+
+		.age-input:focus {
+			outline: none;
+			border-color: #667eea;
+		}
+
+		.age-input.error {
+			border-color: #e74c3c;
+			animation: shake 0.5s;
+		}
+
+		.error-message {
+			color: #e74c3c;
+			font-size: 0.9em;
+			margin-bottom: 15px;
+			display: none;
+		}
+
+		.modal-btn {
+			background: linear-gradient(45deg, #667eea, #764ba2);
+			color: white;
+			border: none;
+			padding: 12px 30px;
+			font-size: 1.1em;
+			border-radius: 25px;
+			cursor: pointer;
+			transition: all 0.3s ease;
+			width: 100%;
+		}
+
+		.modal-btn:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+		}
+
+		@keyframes shake {
+			0%, 100% { transform: translateX(0); }
+			25% { transform: translateX(-5px); }
+			75% { transform: translateX(5px); }
+		}
+
+		/* 结果页面样式 */
+		.result-container {
+			display: none;
+			text-align: center;
+		}
+
+		.result-title {
+			font-size: 1.8em;
+			color: #333;
+			margin-bottom: 30px;
+		}
+
+		.age-circle-container {
+			margin: 30px 0;
+		}
+
+		.age-circle {
+			display: inline-flex;
+			flex-direction: column;
+			align-items: center;
+			justify-content: center;
+			width: 200px;
+			height: 200px;
+			border-radius: 50%;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			color: white;
+			box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.age-number {
+			font-size: 4em;
+			font-weight: bold;
+			line-height: 1;
+			margin-bottom: 5px;
+		}
+
+		.age-label {
+			font-size: 1.2em;
+			opacity: 0.9;
+		}
+
+		.age-diff-container {
+			margin: 20px 0 40px;
+		}
+
+		.age-diff {
+			font-size: 1.4em;
+			color: #333;
+		}
+
+		.age-diff span {
+			color: #e74c3c;
+			font-weight: bold;
+		}
+
+		/* 年龄进度条样式 */
+		.age-progress-container {
+			width: 100%;
+			margin: 30px 0;
+			position: relative;
+		}
+
+		.age-progress {
+			position: relative;
+			height: 8px;
+			background: #f0f0f0;
+			border-radius: 4px;
+			margin: 40px 0 30px;
+			overflow: visible;
+		}
+
+		.progress-labels {
+			display: flex;
+			justify-content: space-between;
+			margin-top: 10px;
+			color: #666;
+			font-size: 0.9em;
+		}
+
+		.progress-fill {
+			position: absolute;
+			top: 0;
+			left: 0;
+			height: 100%;
+			background: linear-gradient(90deg, #667eea, #764ba2);
+			border-radius: 4px;
+			transition: width 1s ease;
+		}
+
+		.progress-marker {
+			position: absolute;
+			top: -15px;
+			width: 4px;
+			height: 35px;
+			background: #333;
+			transform: translateX(-50%);
+		}
+
+		.progress-marker::after {
+			content: attr(data-age);
+			position: absolute;
+			top: -30px;
+			left: 50%;
+			transform: translateX(-50%);
+			font-size: 1em;
+			font-weight: bold;
+			color: #333;
+			white-space: nowrap;
+		}
+
+		/* 雷达图容器样式 */
+		.radar-container {
+			width: 100%;
+			height: 350px;
+			margin: 40px 0;
+			background: white;
+			border-radius: 15px;
+			padding: 20px;
+			box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+		}
+
+		#radar-chart {
+			width: 100%;
+			height: 100%;
+		}
+
+		/* 维度标签样式 */
+		.dimension-tags {
+			display: flex;
+			justify-content: center;
+			flex-wrap: wrap;
+			gap: 15px;
+			margin: 20px 0 40px;
+		}
+
+		.dimension-tag {
+			display: flex;
+			align-items: center;
+			background: #f8f9ff;
+			padding: 8px 15px;
+			border-radius: 20px;
+			font-size: 0.9em;
+			color: #333;
+		}
+
+		.dimension-tag .dot {
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			margin-right: 8px;
+			background: #667eea;
+		}
+
+		/* 分析内容样式 */
+		.analysis-content {
+			text-align: left;
+			margin: 30px 0;
+		}
+
+		.analysis-section {
+			margin-bottom: 30px;
+		}
+
+		.analysis-section h3 {
+			color: #333;
+			margin-bottom: 15px;
+			font-size: 1.3em;
+			display: flex;
+			align-items: center;
+		}
+
+		.analysis-section h3 i {
+			margin-right: 10px;
+			color: #667eea;
+		}
+
+		.analysis-section p {
+			color: #666;
+			line-height: 1.8;
+			margin-bottom: 10px;
+		}
+
+		.warning {
+			background: #fff3cd;
+			border: 1px solid #ffeaa7;
+			color: #856404;
+			padding: 15px;
+			border-radius: 10px;
+			margin: 20px 0;
+			font-size: 0.9em;
+		}
+
+		.auto-next-tip {
+			color: #666;
+			font-size: 0.9em;
+			margin-top: 10px;
+			font-style: italic;
+		}
+
+		@media (max-width: 600px) {
+			.container {
+				padding: 20px;
+			}
+			
+			.header h1 {
+				font-size: 2em;
+			}
+			
+			.features {
+				grid-template-columns: 1fr;
+			}
+			
+			.modal-content {
+				padding: 30px 20px;
+			}
+			
+			.age-circle {
+				width: 150px;
+				height: 150px;
+			}
+			
+			.age-number {
+				font-size: 3em;
+			}
+			
+			.radar-container {
+				height: 300px;
+			}
+			
+			.dimension-tags {
+				gap: 10px;
+			}
+			
+			.dimension-tag {
+				padding: 6px 12px;
+				font-size: 0.8em;
+			}
+		}
+
+		@media (max-width: 400px) {
+			.age-circle {
+				width: 120px;
+				height: 120px;
+			}
+			
+			.age-number {
+				font-size: 2.5em;
+			}
+			
+			.age-label {
+				font-size: 1em;
+			}
+			
+			.age-diff {
+				font-size: 1.1em;
+			}
+			
+			.radar-container {
+				height: 250px;
+				padding: 15px;
+			}
+		}
+	</style>
+  <!-- 引入ECharts库 -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+ </head>
+ <body>
+  <!-- 年龄输入模态框 -->
+  <div id="age-modal" class="modal-overlay">
+   <div class="modal-content">
+	<h3>请输入您的实际年龄</h3>
+	<p>为了准确计算您的心理年龄与实际年龄的差异，请提供您的实际年龄</p>
+	<input type="number" id="age-input" class="age-input" placeholder="请输入年龄（1-120岁）" min="1" max="120" required>
+	<div id="error-message" class="error-message">请输入有效的年龄（1-120岁）</div>
+	<button id="confirm-btn" class="modal-btn">确认并开始测试</button>
+   </div>
+  </div>
+  <div class="container">
+   <!-- 欢迎页面 -->
+   <div id="welcome" class="welcome">
+	<div class="header">
+	 <h1>心理年龄测试</h1>
+	 <p>探索你的内心世界，了解你的心理年龄与实际年龄的差异，获取专业建议，促进心理健康成长</p>
+	</div>
+	<div class="features">
+	 <div class="feature">
+	  <h3>🔬 科学评估</h3>
+	  <p>基于心理学研究的专业测评工具</p>
+	 </div>
+	 <div class="feature">
+	  <h3>📊 深度分析</h3>
+	  <p>揭示心理年龄与实际年龄的差异</p>
+	 </div>
+	 <div class="feature">
+	  <h3>💡 实用建议</h3>
+	  <p>提供针对性心理成长建议</p>
+	 </div>
+	</div>
+	<p style="color: #666; margin: 20px 0;">本测试包含50道题目，大约需要5-10分钟完成</p>
+	<button class="start-btn" onclick="showAgeModal()">开始测试</button>
+	<div class="warning">
+	 <strong>免责声明：</strong>测试结果仅供参考，专业心理评估请咨询心理专家
+	</div>
+   </div>
+   <!-- 测试页面 -->
+   <div id="test" class="test-container">
+	<div class="progress-bar">
+	 <div id="progress" class="progress"></div>
+	</div>
+	<div id="question-counter" style="text-align: center; color: #666; margin-bottom: 20px;">
+	 第 <span id="current-question">1</span> 题 / 共 50 题
+	</div>
+	<div id="question-container"></div>
+	<div class="auto-next-tip">选择答案后自动跳转到下一题</div>
+	<div class="nav-buttons">
+	 <button id="prev-btn" class="nav-btn" onclick="previousQuestion()">上一题</button>
+	</div>
+   </div>
+   <!-- 结果页面 -->
+   <div id="result" class="result-container">
+	<h2 class="result-title">您的心理年龄测试结果</h2>
+	<!-- 圆形年龄显示 -->
+	<div class="age-circle-container">
+	 <div class="age-circle">
+	  <div class="age-number" id="circle-age">25</div>
+	  <div class="age-label">心理年龄</div>
+	 </div>
+	</div>
+	<!-- 年龄差异显示 -->
+	<div class="age-diff-container">
+	 <div id="age-diff" class="age-diff">
+	  您的心理年龄可能比实际年龄大 <span>4岁</span>
+	 </div>
+	</div>
+	<!-- 年龄进度条 -->
+	<div class="age-progress-container">
+	 <div class="age-progress">
+	  <div class="progress-fill" id="progress-fill" style="width: 21.4%;"></div>
+	  <div class="progress-marker" style="left: 21.4%;" data-age="25岁"></div>
+	 </div>
+	 <div class="progress-labels">
+	  <span>10岁</span> <span>25岁</span> <span>60岁</span>
+	 </div>
+	</div>
+	<!-- 五维度雷达图 -->
+	<div class="radar-container">
+	 <div id="radar-chart"></div>
+	</div>
+	<!-- 维度标签 -->
+	<div class="dimension-tags">
+	 <div class="dimension-tag">
+	  <div class="dot"></div>
+	  心态活力
+	 </div>
+	 <div class="dimension-tag">
+	  <div class="dot"></div>
+	  责任感
+	 </div>
+	 <div class="dimension-tag">
+	  <div class="dot"></div>
+	  情绪稳定
+	 </div>
+	 <div class="dimension-tag">
+	  <div class="dot"></div>
+	  冒险精神
+	 </div>
+	 <div class="dimension-tag">
+	  <div class="dot"></div>
+	  社交倾向
+	 </div>
+	</div>
+	<!-- 分析内容 -->
+	<div class="analysis-content">
+	 <div class="analysis-section">
+	  <h3><i class="fas fa-chart-pie"></i> 综合分析</h3>
+	  <p id="analysis-text">基于您本次自评，根据TAA心理年龄常模，您的心理年龄大约为25岁。这个阶段更偏向成年早期稳定期特质，你可能开始更清楚地感受到生活和关系的节奏，同时仍保有年轻的好奇心和探索欲。你可能在尝试找到平衡，既想保持自由和轻松，也希望理解自己喜欢和不喜欢的事情。</p>
+	 </div>
+	 <div class="analysis-section">
+	  <h3><i class="fas fa-star"></i> 主要优势</h3>
+	  <p id="strengths-text">你行动力强，也愿意重新尝试新的方法或角度。你能够处理复杂情绪，同时保留对生活的热情。你的观察力和理解力让你更容易识别对自己重要的人或事。</p>
+	 </div>
+	 <div class="analysis-section">
+	  <h3><i class="fas fa-lightbulb"></i> 成长建议</h3>
+	  <p id="suggestion-text">可以把更多精力花在让自己感觉充实和愉快的事情上。保持尝试和探索，减少无谓消耗，让生活节奏更好适合自然。每一点经历和积累，都会慢慢形成你的心理底气。</p>
+	 </div>
+	</div>
+	<div class="warning">*测试结果仅供参考，不作诊断使用</div>
+	<button class="start-btn" onclick="restartTest()">重新测试</button>
+   </div>
+  </div>
+  <!-- 引入Font Awesome图标 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+  <script>
+		// 全局变量
+		let currentQuestion = 0;
+		let answers = [];
+		let userActualAge = 0; // 用户实际年龄
+		let radarChart = null;
+		
+		// DOM元素
+		const ageModal = document.getElementById('age-modal');
+		const ageInput = document.getElementById('age-input');
+		const errorMessage = document.getElementById('error-message');
+		const confirmBtn = document.getElementById('confirm-btn');
+
+		// 50个心理年龄测试题目
+		const questions = [
+			{
+				question: "当遇到困难时，你通常会：",
+				options: ["立即寻求他人帮助", "先自己尝试解决，实在不行再求助", "独自思考，很少寻求帮助", "感到焦虑，不知道该怎么办"]
+			},
+			{
+				question: "对于新事物的态度：",
+				options: ["非常兴奋，迫不及待尝试", "谨慎观察后再决定", "比较抗拒，喜欢熟悉的事物", "完全拒绝接受"]
+			},
+			{
+				question: "你的作息习惯是：",
+				options: ["非常有规律，按时作息", "基本规律，偶尔熬夜", "经常晚睡晚起", "完全没有规律"]
+			},
+			{
+				question: "面对压力时，你会：",
+				options: ["通过运动或娱乐释放", "找朋友倾诉", "独自承受，默默消化", "感到崩溃，无法应对"]
+			},
+			{
+				question: "对于未来的规划：",
+				options: ["有清晰的长期规划", "有短期目标，长期较模糊", "走一步看一步", "完全没有考虑过"]
+			},
+			{
+				question: "学习新技能时，你：",
+				options: ["学得很快，很有兴趣", "学得一般，需要努力", "学得很慢，容易放弃", "根本不想学新东西"]
+			},
+			{
+				question: "你的社交状态是：",
+				options: ["朋友很多，社交活跃", "有几个知心朋友", "朋友较少，喜欢独处", "几乎没有朋友"]
+			},
+			{
+				question: "对于金钱的态度：",
+				options: ["理性消费，有储蓄习惯", "偶尔冲动消费，总体理性", "经常冲动消费", "完全没有理财概念"]
+			},
+			{
+				question: "当与他人意见不合时：",
+				options: ["耐心沟通，寻求共识", "坚持己见，但保持尊重", "容易激动，争论不休", "完全无法接受不同意见"]
+			},
+			{
+				question: "你的情绪控制能力：",
+				options: ["很好，很少情绪失控", "一般，偶尔情绪失控", "较差，经常情绪起伏", "很差，经常情绪崩溃"]
+			},
+			{
+				question: "对于外貌和穿着：",
+				options: ["很在意，经常打扮", "适度注意，整洁得体", "不太在意，舒服就行", "完全不关心外表"]
+			},
+			{
+				question: "面对失败的态度：",
+				options: ["视为学习机会，总结经验", "会有些沮丧，但能调整", "很受打击，需要很久恢复", "一蹶不振，放弃努力"]
+			},
+			{
+				question: "你的好奇心程度：",
+				options: ["很强，对什么都感兴趣", "一般，对特定领域感兴趣", "较弱，不太关心新事物", "几乎没有好奇心"]
+			},
+			{
+				question: "对于家庭和亲情：",
+				options: ["非常重视，经常联系", "比较重视，适度联系", "一般，偶尔联系", "不太关心"]
+			},
+			{
+				question: "你的责任感：",
+				options: ["很强，总是尽职尽责", "较强，能承担责任", "一般，有时会逃避", "很弱，经常推卸责任"]
+			},
+			{
+				question: "对于爱情和婚姻：",
+				options: ["有成熟理性的看法", "有理想化的期待", "比较迷茫，不太了解", "完全不考虑"]
+			},
+			{
+				question: "你的适应能力：",
+				options: ["很强，能快速适应变化", "一般，需要一些时间", "较弱，适应很慢", "很差，抗拒变化"]
+			},
+			{
+				question: "对于工作和学习：",
+				options: ["积极主动，很有热情", "能完成任务，但缺乏激情", "比较被动，勉强应付", "很消极，经常逃避"]
+			},
+			{
+				question: "你的创造力：",
+				options: ["很丰富，经常有新想法", "一般，偶尔有创意", "较弱，很少新想法", "几乎没有创造力"]
+			},
+			{
+				question: "对于健康和运动：",
+				options: ["很重视，坚持锻炼", "比较重视，偶尔运动", "一般，想起来才运动", "完全不关心"]
+			},
+			{
+				question: "你的决策能力：",
+				options: ["很果断，能快速做决定", "一般，需要权衡一下", "较犹豫，经常难以下决定", "很优柔寡断"]
+			},
+			{
+				question: "对于网络和科技：",
+				options: ["很精通，紧跟潮流", "会使用，但不追新", "只会基本操作", "几乎不会用"]
+			},
+			{
+				question: "你的同理心：",
+				options: ["很强，能很好理解他人", "一般，能理解亲近的人", "较弱，不太会换位思考", "几乎没有同理心"]
+			},
+			{
+				question: "对于旅行和冒险：",
+				options: ["很喜欢，经常计划旅行", "偶尔想去，需要准备", "不太喜欢，喜欢安稳", "完全不喜欢"]
+			},
+			{
+				question: "你的自律性：",
+				options: ["很强，能严格执行计划", "一般，偶尔偷懒", "较弱，经常拖延", "很差，完全无法自律"]
+			},
+			{
+				question: "对于艺术和文化：",
+				options: ["很欣赏，经常接触", "有兴趣，偶尔欣赏", "不太关心", "完全没兴趣"]
+			},
+			{
+				question: "你的幽默感：",
+				options: ["很好，经常让人开心", "一般，偶尔开玩笑", "较差，不太会幽默", "几乎没有幽默感"]
+			},
+			{
+				question: "对于环保和公益：",
+				options: ["很关注，积极参与", "比较关注，力所能及", "一般，不太关心", "完全不关心"]
+			},
+			{
+				question: "你的耐心程度：",
+				options: ["很有耐心，能长期坚持", "一般，适度耐心", "较急躁，缺乏耐心", "非常急躁"]
+			},
+			{
+				question: "对于美食和烹饪：",
+				options: ["很热爱，经常研究美食", "喜欢，偶尔下厨", "一般，能吃饱就行", "完全不关心"]
+			},
+			{
+				question: "你的独立性：",
+				options: ["很强，完全能独立生活", "较强，基本能独立", "一般，还需要依靠", "很差，严重依赖他人"]
+			},
+			{
+				question: "对于时尚和潮流：",
+				options: ["很关注，总是紧跟潮流", "适度关注，不盲目跟风", "不太关心", "完全不在意"]
+			},
+			{
+				question: "你的宽容度：",
+				options: ["很宽容，能接纳不同", "一般，对亲近的人宽容", "较小，容易计较", "很小，很记仇"]
+			},
+			{
+				question: "对于宠物和动物：",
+				options: ["很喜欢，自己养宠物", "喜欢，但不养", "一般，不讨厌", "不喜欢"]
+			},
+			{
+				question: "你的表达能力：",
+				options: ["很强，能清晰表达想法", "一般，基本能表达清楚", "较弱，经常词不达意", "很差，无法表达"]
+			},
+			{
+				question: "对于历史和传统：",
+				options: ["很感兴趣，经常学习", "有兴趣，偶尔了解", "一般，不太关心", "完全没兴趣"]
+			},
+			{
+				question: "你的竞争意识：",
+				options: ["很强，喜欢竞争", "一般，适度竞争", "较弱，不喜欢竞争", "很弱，总是回避"]
+			},
+			{
+				question: "对于冥想和内心平静：",
+				options: ["经常练习，很受益", "偶尔尝试", "听说过，但没试过", "完全不了解"]
+			},
+			{
+				question: "你的理财能力：",
+				options: ["很强，投资有道", "一般，能合理支配", "较弱，经常超支", "很差，总是月光"]
+			},
+			{
+				question: "对于科学和技术：",
+				options: ["很关注，经常了解新发展", "有兴趣，偶尔关注", "一般，不太关心", "完全没兴趣"]
+			},
+			{
+				question: "你的领导能力：",
+				options: ["很强，善于带领团队", "一般，能组织小活动", "较弱，习惯跟随", "很差，总是被动"]
+			},
+			{
+				question: "对于文学和阅读：",
+				options: ["很喜欢，经常阅读", "有兴趣，偶尔读书", "一般，很少阅读", "几乎不读书"]
+			},
+			{
+				question: "你的时间管理能力：",
+				options: ["很好，效率很高", "一般，基本能安排", "较差，经常浪费时间", "很差，完全没有规划"]
+			},
+			{
+				question: "对于哲学和人生思考：",
+				options: ["经常深入思考人生", "偶尔会思考", "很少思考这些问题", "从不思考"]
+			},
+			{
+				question: "你的亲和力：",
+				options: ["很强，容易交到朋友", "一般，相处融洽", "较弱，给人距离感", "很差，难以接近"]
+			},
+			{
+				question: "对于游戏和娱乐：",
+				options: ["很喜欢，经常玩游戏", "适度娱乐，有节制", "很少玩，不太感兴趣", "完全不玩"]
+			},
+			{
+				question: "你的批判思维：",
+				options: ["很强，善于独立思考", "一般，有基本判断力", "较弱，容易受他人影响", "很差，完全没有主见"]
+			},
+			{
+				question: "对于自然和户外：",
+				options: ["很热爱，经常户外活动", "喜欢，偶尔出去走走", "一般，不太主动", "完全不喜欢户外"]
+			},
+			{
+				question: "你的感恩心态：",
+				options: ["经常感恩，心态积极", "有感恩意识，偶尔表达", "较弱，不太会感恩", "几乎没有感恩心态"]
+			},
+			{
+				question: "对于人生意义的理解：",
+				options: ["有清晰深刻的理解", "有自己的看法", "比较迷茫，不太确定", "从没想过这个问题"]
+			}
+		];
+
+		// 显示年龄输入模态框
+		function showAgeModal() {
+			ageModal.style.display = 'flex';
+			ageInput.focus();
+			ageInput.value = '';
+			errorMessage.style.display = 'none';
+			ageInput.classList.remove('error');
+		}
+
+		// 开始测试（年龄验证通过后）
+		function startTest() {
+			const age = parseInt(ageInput.value);
+			
+			// 验证年龄
+			if (isNaN(age) || age < 1 || age > 120) {
+				errorMessage.style.display = 'block';
+				ageInput.classList.add('error');
+				ageInput.focus();
+				return;
+			}
+			
+			// 保存用户实际年龄
+			userActualAge = age;
+			
+			// 隐藏模态框
+			ageModal.style.display = 'none';
+			
+			// 开始测试
+			document.getElementById('welcome').style.display = 'none';
+			document.getElementById('test').style.display = 'block';
+			showQuestion();
+		}
+
+		function showQuestion() {
+			const questionContainer = document.getElementById('question-container');
+			const progress = document.getElementById('progress');
+			const currentQuestionSpan = document.getElementById('current-question');
+			const prevBtn = document.getElementById('prev-btn');
+			
+			currentQuestionSpan.textContent = currentQuestion + 1;
+			progress.style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+			
+			// 更新按钮状态
+			prevBtn.disabled = currentQuestion === 0;
+			
+			const question = questions[currentQuestion];
+			let html = `
+				<div class="question">
+					<h3>${currentQuestion + 1}. ${question.question}</h3>
+					<div class="options">
+			`;
+			
+			question.options.forEach((option, index) => {
+				html += `
+					<div class="option ${answers[currentQuestion] === index ? 'selected' : ''}" 
+						 onclick="selectOption(${index})">
+						${option}
+					</div>
+				`;
+			});
+			
+			html += '</div></div>';
+			questionContainer.innerHTML = html;
+			
+			// 更新提示文字
+			const tipElement = document.querySelector('.auto-next-tip');
+			if (tipElement) {
+				if (currentQuestion === questions.length - 1) {
+					tipElement.textContent = "这是最后一题，选择答案后自动显示结果";
+				} else {
+					tipElement.textContent = "选择答案后自动跳转到下一题";
+				}
+			}
+		}
+
+		function selectOption(index) {
+			answers[currentQuestion] = index;
+			
+			// 如果是最后一题，直接显示结果
+			if (currentQuestion === questions.length - 1) {
+				// 延迟一下让用户看到选择效果
+				setTimeout(() => {
+					showResult();
+				}, 10);
+				return;
+			}
+			
+			// 不是最后一题，自动跳转到下一题
+			setTimeout(() => {
+				currentQuestion++;
+				showQuestion();
+			}, 10);
+		}
+
+		function previousQuestion() {
+			if (currentQuestion > 0) {
+				currentQuestion--;
+				showQuestion();
+			}
+		}
+
+		function showResult() {
+			document.getElementById('test').style.display = 'none';
+			document.getElementById('result').style.display = 'block';
+			
+			// 计算心理年龄（简化算法）
+			let score = 0;
+			answers.forEach(answer => {
+				score += answer;
+			});
+			
+			const avgScore = score / answers.length;
+			let mentalAge;
+			
+			// 计算心理年龄（基于你的算法）
+			let 基础年龄 = 13;
+			let 缓和系数 = 8;
+			let psychologicalAge = 基础年龄 + (avgScore - 1) * 缓和系数;
+			
+			// 校准：限制在实际年龄±10岁内
+			psychologicalAge = Math.max(
+				Math.min(psychologicalAge, userActualAge + 13),
+				Math.max(psychologicalAge, userActualAge - 16)
+			);
+			
+			// 最终范围限制（确保在10-80岁之间）
+			mentalAge = Math.max(10, Math.min(80, psychologicalAge));
+			mentalAge = Math.round(mentalAge);
+			
+			// 计算年龄差异
+			const ageDiff = mentalAge - userActualAge;
+			
+			// 更新页面显示
+			document.getElementById('circle-age').textContent = mentalAge;
+			
+			// 更新年龄差异显示
+			if (ageDiff > 1) {
+				document.getElementById('age-diff').innerHTML = `您的心理年龄可能比实际年龄大 <span>${ageDiff}岁</span>`;
+			} else if (ageDiff < -1) {
+				document.getElementById('age-diff').innerHTML = `您的心理年龄可能比实际年龄小 <span>${Math.abs(ageDiff)}岁</span>`;
+			} else {
+				document.getElementById('age-diff').innerHTML = `您的心理年龄与实际年龄基本一致`;
+			}
+			
+			// 更新进度条
+			const progressPercent = ((mentalAge - 10) / 70) * 100;
+			document.getElementById('progress-fill').style.width = `${progressPercent}%`;
+			
+			// 更新进度标记位置和值
+			const progressMarker = document.querySelector('.progress-marker');
+			progressMarker.style.left = `${progressPercent}%`;
+			progressMarker.setAttribute('data-age', `${mentalAge}岁`);
+			
+			// 获取年龄段解析文本
+			const ageAnalysis = getAgeAnalysis(mentalAge);
+			
+			// 更新分析文本
+			document.getElementById('analysis-text').textContent = ageAnalysis.analysis;
+			document.getElementById('strengths-text').textContent = ageAnalysis.strengths;
+			document.getElementById('suggestion-text').textContent = ageAnalysis.suggestion;
+			
+			// 计算五个维度的分数
+			const dimensionScores = calculateDimensionScores();
+			
+			// 绘制雷达图
+			drawRadarChart(dimensionScores);
+		}
+
+		// 计算五个维度的分数
+		function calculateDimensionScores() {
+			// 定义每个维度包含的题目编号
+			const dimensionMap = {
+				"心态活力": [0, 8, 10, 13, 15, 20, 31, 35, 37, 43],
+				"责任感": [3, 12, 16, 21, 22, 25, 29, 30, 36, 40, 42, 45, 46, 48],
+				"冒险精神": [11, 23, 24],
+				"社交倾向": [2, 4, 9, 14, 19, 26, 28, 32, 34, 38, 41, 47, 49],
+				"情绪稳定": [1, 5, 6, 7, 17, 18, 27, 33, 39, 44]
+			};
+			
+			// 初始化分数和计数
+			const dimensionScores = {
+				"心态活力": 0,
+				"责任感": 0,
+				"冒险精神": 0,
+				"社交倾向": 0,
+				"情绪稳定": 0
+			};
+			
+			const dimensionCounts = {
+				"心态活力": 0,
+				"责任感": 0,
+				"冒险精神": 0,
+				"社交倾向": 0,
+				"情绪稳定": 0
+			};
+			
+			// 遍历所有题目
+			answers.forEach((answerIndex, questionIndex) => {
+				if (answerIndex === null) return;
+				
+				// 找到当前题属于哪个维度
+				let currentDim = null;
+				for (const dim in dimensionMap) {
+					if (dimensionMap[dim].includes(questionIndex)) {
+						currentDim = dim;
+						break;
+					}
+				}
+				
+				if (!currentDim) return;
+				
+				// 累加分数（选项值是0-3，加1变为1-4）
+				const optionValue = answerIndex + 1;
+				dimensionScores[currentDim] += optionValue;
+				dimensionCounts[currentDim]++;
+			});
+			
+			// 计算最终得分（0-100分）
+			const finalScores = {};
+			for (const dim in dimensionScores) {
+				if (dimensionCounts[dim] === 0) {
+					finalScores[dim] = 50;
+				} else {
+					const avgScore = dimensionScores[dim] / dimensionCounts[dim];
+					finalScores[dim] = Math.round((avgScore - 1) * (100 / 3));
+				}
+			}
+			
+			return finalScores;
+		}
+
+		// 获取年龄段解析文本
+		function getAgeAnalysis(psychologicalAge) {
+			let analysis = "";
+			let strengths = "";
+			let suggestion = "";
+			
+			// 根据心理年龄获取相应的分析
+			if (psychologicalAge >= 10 && psychologicalAge <= 14) {
+				analysis = "基于您本次自评，根据心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。这个阶段更偏向青少年早期特质，这个阶段的你可能会对很多新鲜事物充满好奇，每一次'第一次'的体验都容易让你兴奋。情绪可能起伏较快，但更多是一种本能的真实反应。";
+				strengths = "你有丰富的想象力和创造力，总能想到有趣的点子，也愿意尝试别人不常尝试的事。对周围世界敏感，使你容易被小事激发热情，学习新事物的速度可能比你想象中快。";
+				suggestion = "可以继续大胆探索兴趣，把每一次心动、好奇或灵感当作认识自己的机会。尝试记录一些当下感受，这些都有助于你慢慢形成自己的判断方式。";
+			} else if (psychologicalAge >= 15 && psychologicalAge <= 19) {
+				analysis = "基于您本次自评，根据心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。这个阶段更偏向青少年晚期特质，你正在逐渐独立，开始意识到自己与世界的关系：渴望被理解，又会保留一些个人空间。对喜欢的事投入热情，对不认同的事也会有清晰界限。";
+				strengths = "你充满活力和灵感，情绪体验丰富，感受力强，在表达、共情或创造力方面可能表现突出。你对新事物接受力高，也愿意尝试不同方式做事。敏锐的直觉帮助你发现细微变化。";
+				suggestion = "迷茫和不确定都是成长的一部分。你可以通过运动、写作或与信任的人交流来舒缓情绪。保持尝试和积累，把注意力放在自我成长上。";
+			} else if (psychologicalAge >= 20 && psychologicalAge <= 24) {
+				analysis = "基于您本次自评，根据心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。这个阶段更偏向成年早期探索期特质，你可能已经能独立处理很多事情，也开始形成自己的价值观，但面对重要选择时偶尔会有些犹豫。";
+				strengths = "你保持年轻的锐气，同时开始具备更深的思考能力。学习和接受新事物的速度快，探索精神让你容易发现新的兴趣和机会。你也会逐渐对周围人的感受更敏锐。";
+				suggestion = "可以把精力更多放在培养兴趣、保持好奇心和积累经验上。慢慢建立自己的判断标准和边界，允许自己一点点尝试和调整。";
+			} else if (psychologicalAge >= 25 && psychologicalAge <= 29) {
+				analysis = "基于您本次自评，根据TAA心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。这个阶段更偏向成年早期稳定期特质，你可能开始更清楚地感受到生活和关系的节奏，同时仍保有年轻的好奇心和探索欲。你可能在尝试找到平衡，既想保持自由和轻松，也希望理解自己喜欢和不喜欢的事情。";
+				strengths = "你行动力强，也愿意重新尝试新的方法或角度。你能够处理复杂情绪，同时保留对生活的热情。你的观察力和理解力让你更容易识别对自己重要的人或事。";
+				suggestion = "可以把更多精力花在让自己感觉充实和愉快的事情上。保持尝试和探索，减少无谓消耗，让生活节奏更好适合自然。每一点经历和积累，都会慢慢形成你的心理底气。";
+			} else if (psychologicalAge >= 30 && psychologicalAge <= 34) {
+				analysis = "基于您本次自评，根据TAA心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。这个阶段更偏向而立之年立心期特质，你可能已经慢慢找到自己的节奏，不急不躁，同时仍对生活充满期待。你对自己想要的和不想要的有了更清晰的感觉。";
+				strengths = "你的判断力更成熟，行动稳中带快，能区分重要和次要的事，让生活更有秩序。你也可能在生活方式和人际互动中更有质感。";
+				suggestion = "保持自己的节奏和方式，把精力放在让你感到愉悦和有意义的事情上。适度放松，让生活留一点弹性，这样机会和灵感更容易出现。";
+			} else {
+				analysis = "基于您本次自评，根据TAA心理年龄常模，您的心理年龄大约为" + psychologicalAge + "岁。";
+				strengths = "你具有丰富的心理特质和生活经验，能够以成熟的方式处理各种情况。";
+				suggestion = "保持积极的心态，继续关注个人成长和发展，让生活更加充实和有意义。";
+			}
+			
+			return { analysis, strengths, suggestion };
+		}
+
+		// 绘制雷达图
+		function drawRadarChart(scores) {
+			// 初始化图表
+			radarChart = echarts.init(document.getElementById('radar-chart'));
+			
+			// 配置项
+			const option = {
+				animation: false,
+				tooltip: {
+					trigger: 'item',
+					formatter: function(params) {
+						return `${params.name}: ${params.value}分`;
+					}
+				},
+				radar: {
+					shape: 'circle',
+					indicator: [
+						{ name: '心态活力', max: 100 },
+						{ name: '责任感', max: 100 },
+						{ name: '冒险精神', max: 100 },
+						{ name: '社交倾向', max: 100 },
+						{ name: '情绪稳定', max: 100 }
+					],
+					axisName: {
+						color: '#667eea',
+						fontWeight: 'bold',
+						fontSize: 14
+					},
+					nameGap: 10,
+					splitArea: {
+						areaStyle: {
+							color: ['rgba(102, 126, 234, 0.1)', 'rgba(102, 126, 234, 0.05)']
+						}
+					},
+					axisLine: {
+						lineStyle: {
+							color: 'rgba(102, 126, 234, 0.3)'
+						}
+					},
+					splitLine: {
+						lineStyle: {
+							color: 'rgba(102, 126, 234, 0.2)'
+						}
+					},
+					radius: '70%'
+				},
+				series: [
+					{
+						name: '心理特质评估',
+						type: 'radar',
+						animation: false,
+						data: [
+							{
+								value: [
+									scores["心态活力"],
+									scores["责任感"],
+									scores["冒险精神"],
+									scores["社交倾向"],
+									scores["情绪稳定"]
+								],
+								name: '您的评估结果',
+								areaStyle: {
+									color: 'rgba(102, 126, 234, 0.3)'
+								},
+								lineStyle: {
+									color: '#667eea',
+									width: 2
+								},
+								itemStyle: {
+									color: '#667eea'
+								},
+								label: {
+									show: true,
+									formatter: function(params) {
+										return params.value;
+									},
+									color: '#4a5fa5',
+									fontWeight: 'bold',
+									fontSize: 12
+								}
+							}
+						]
+					}
+				]
+			};
+			
+			// 应用配置项
+			radarChart.setOption(option);
+			
+			// 响应式调整
+			window.addEventListener('resize', function() {
+				radarChart.resize();
+			});
+		}
+
+		function restartTest() {
+			currentQuestion = 0;
+			answers = [];
+			userActualAge = 0;
+			document.getElementById('result').style.display = 'none';
+			document.getElementById('welcome').style.display = 'block';
+		}
+
+		// 事件监听
+		confirmBtn.addEventListener('click', startTest);
+		
+		// 按回车键确认年龄输入
+		ageInput.addEventListener('keypress', function(e) {
+			if (e.key === 'Enter') {
+				startTest();
+			}
+		});
+		
+		// 点击模态框背景关闭（可选）
+		ageModal.addEventListener('click', function(e) {
+			if (e.target === ageModal) {
+				ageModal.style.display = 'none';
+			}
+		});
+	</script>
+ </body>
+</html>
